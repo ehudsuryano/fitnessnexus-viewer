@@ -771,7 +771,8 @@ function renderDirectLink(code) {
       isAndroid ? h('div', { class: 'row', style: 'margin-top:12px' },
         h('a', { class: 'btn block', href: `fitnessnexus://receive?c=${code}` }, 'Open in FitnessNexus')) : null),
     h('p', { class: 'section' },
-      'Don’t have the app, or nothing happens? Ask the sender for the latest FitnessNexus.'));
+      'Don’t have the app, or nothing happens? ',
+      h('a', { href: 'https://ehudsuryano.github.io/fitnessnexus-app/' }, 'Get FitnessNexus'), '.'));
 }
 
 /**
@@ -793,7 +794,8 @@ function renderDriveLink() {
       isAndroid ? h('div', { class: 'row', style: 'margin-top:12px' },
         h('a', { class: 'btn block', href: `fitnessnexus://open?url=${encodeURIComponent(location.href)}` }, 'Open in FitnessNexus')) : null),
     h('p', { class: 'section' },
-      'Don’t have the app, or nothing happens? Ask the sender for the latest FitnessNexus.'));
+      'Don’t have the app, or nothing happens? ',
+      h('a', { href: 'https://ehudsuryano.github.io/fitnessnexus-app/' }, 'Get FitnessNexus'), '.'));
 }
 
 function renderLink(token) {
