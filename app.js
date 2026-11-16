@@ -1,5 +1,5 @@
 /*
- * JutsuNexus Viewer — opens JutsuNexus packages and technique links entirely in the browser.
+ * FitnessNexus Viewer — opens FitnessNexus packages and exercise links entirely in the browser.
  *
  * Nothing is uploaded. A package is read straight from the file the visitor picks: the ZIP's
  * central directory is parsed here, and each entry is a lazy slice of that file. The app writes
@@ -8,7 +8,7 @@
  * running out of memory on a package full of clips. DEFLATE entries (older Kotlin-app packages)
  * are inflated with pako.
  *
- * Technique links carry the technique in the URL fragment (#t1.<data>). Browsers never send the
+ * Exercise links ("technique links" in the app's code) carry the exercise in the URL fragment (#t1.<data>). Browsers never send the
  * fragment to the server, so the page host never sees it. Format: JSON with short keys → raw
  * DEFLATE → base64url, identical to src/utils/techniqueLink.ts in the app. Change both or neither.
  */
@@ -300,7 +300,7 @@ async function loadPackage(open, label) {
       return JSON.parse(await (await entryBlob(source, entry)).text());
     };
     const manifest = await read('manifest.json');
-    if (!manifest) throw new Error('This ZIP is not a JutsuNexus package (manifest.json is missing).');
+    if (!manifest) throw new Error('This ZIP is not a FitnessNexus package (manifest.json is missing).');
     const content = (await read('content.json')) || {};
 
     const groups = content.groups || [];
@@ -401,8 +401,8 @@ function renderHome(error) {
     h('p', {}, 'Pick the .zip someone sent you. You can also drop it here.'));
   fill($main, 
     h('section', { class: 'hero' },
-      h('img', { src: 'logo.png', alt: 'JutsuNexus', width: 600, height: 307 }),
-      h('p', {}, 'Look through martial-arts techniques shared from the JutsuNexus app: groups, steps, notes, links, photos and videos.')),
+      h('img', { src: 'logo.png', alt: 'FitnessNexus', width: 600, height: 306 }),
+      h('p', {}, 'Look through exercises shared from the FitnessNexus app: groups, steps, notes, links, photos and videos.')),
     error ? h('div', { class: 'card error-box' }, h('p', {}, error)) : null,
     linkForm(),
     drop,
@@ -416,10 +416,10 @@ function renderHome(error) {
         h('li', {}, 'Got a .zip in WhatsApp or Mail? Open it and tap Share → Save to Files.'),
         h('li', {}, 'Come back here, tap “Open a package” and pick it in Files.'),
         h('li', {}, 'Don’t tap the .zip inside the Files app first — iOS unzips it into a folder, and a folder can’t be opened here.')),
-      h('p', { class: 'small' }, 'Big packages can be too much for a phone browser. Ask for a single technique or group rather than a whole library.')),
+      h('p', { class: 'small' }, 'Big packages can be too much for a phone browser. Ask for a single exercise or group rather than a whole library.')),
     h('div', { class: 'card' },
       h('h2', {}, 'Have the app?'),
-      h('p', {}, 'On Android, open the .zip with JutsuNexus instead to keep it in your own library.')));
+      h('p', {}, 'On Android, open the .zip with FitnessNexus instead to keep it in your own library.')));
   wireDrop(drop);
 }
 
@@ -516,7 +516,7 @@ function renderGroup(groupId) {
     : h('div', { class: 'tech-head' },
         h('h1', {}, pkg.name.replace(/\.zip$/i, '').replace(/_/g, ' ')),
         h('p', { class: 'pkg-summary' },
-          `${m.groupCount ?? 0} groups • ${m.techniqueCount ?? 0} techniques • ${m.mediaCount ?? 0} media` +
+          `${m.groupCount ?? 0} groups • ${m.techniqueCount ?? 0} exercises • ${m.mediaCount ?? 0} media` +
           (m.exportedAt ? ` • exported ${new Date(m.exportedAt).toLocaleDateString()}` : '') +
           (m.includesMedia === false ? ' • without media' : '')));
 
@@ -529,7 +529,7 @@ function renderGroup(groupId) {
         h('span', { class: 'item-body' },
           h('span', { class: 'item-title' }, g.name),
           h('span', { class: 'item-meta' },
-            `${sub} ${sub === 1 ? 'group' : 'groups'} • ${tech} ${tech === 1 ? 'technique' : 'techniques'}`)));
+            `${sub} ${sub === 1 ? 'group' : 'groups'} • ${tech} ${tech === 1 ? 'exercise' : 'exercises'}`)));
     }),
     techniques.map((t) => {
       const count = (pkg.mediaByTechnique.get(t.id) || []).length;
@@ -538,7 +538,7 @@ function renderGroup(groupId) {
         h('span', { class: 'item-body' },
           h('span', { class: 'item-title' }, t.name),
           h('span', { class: 'item-meta' },
-            ['Technique', count > 0 ? `${count} media` : null, t.position || null].filter(Boolean).join(' • ')),
+            ['Exercise', count > 0 ? `${count} media` : null, t.position || null].filter(Boolean).join(' • ')),
           difficultyBar(t.difficulty)));
     }));
 
@@ -549,7 +549,7 @@ function renderGroup(groupId) {
 
 const DIFFICULTY = { BEGINNER: 1, INTERMEDIATE: 2, ADVANCED: 3, EXPERT: 4 };
 const DIFFICULTY_LABEL = { BEGINNER: 'Beginner', INTERMEDIATE: 'Intermediate', ADVANCED: 'Advanced', EXPERT: 'Expert' };
-const CLASSIFICATION = { OFFENSE: 'Offense', DEFENSE: 'Defense', COUNTER: 'Counter', TRANSITION: 'Transition' };
+const CLASSIFICATION = { OFFENSE: 'Strength', DEFENSE: 'Cardio', COUNTER: 'Mobility', TRANSITION: 'Recovery' };
 
 function difficultyBar(d, withLabel) {
   const level = DIFFICULTY[d];
@@ -729,14 +729,14 @@ function fromBase64Url(text) {
 }
 
 function decodeTechniqueToken(token) {
-  if (!token.startsWith('t1.')) throw new Error('This technique link was made by a newer version of JutsuNexus.');
+  if (!token.startsWith('t1.')) throw new Error('This exercise link was made by a newer version of FitnessNexus.');
   let p;
   try {
     p = JSON.parse(pako.inflateRaw(fromBase64Url(token.slice(3)), { to: 'string' }));
   } catch {
-    throw new Error('This technique link is damaged — it may have been cut off when it was copied.');
+    throw new Error('This exercise link is damaged — it may have been cut off when it was copied.');
   }
-  if (!p || typeof p.n !== 'string') throw new Error('This technique link has no technique in it.');
+  if (!p || typeof p.n !== 'string') throw new Error('This exercise link has no exercise in it.');
   return {
     name: p.n,
     description: p.d || '',
@@ -760,19 +760,18 @@ function decodeTechniqueToken(token) {
 function renderDirectLink(code) {
   setChrome({ back: false, other: false });
   $crumbs.hidden = true;
-  document.title = 'Techniques for you · JutsuNexus';
+  document.title = 'Exercises for you · FitnessNexus';
   const isAndroid = /Android/i.test(navigator.userAgent);
   fill($main,
     h('div', { class: 'card add-box' },
-      h('h2', {}, 'Someone is sending you techniques'),
+      h('h2', {}, 'Someone is sending you exercises'),
       h('p', {}, isAndroid
-        ? 'Open this in JutsuNexus 1.3 or newer to download it straight from the sender’s phone. Their phone has to be online with the send still running.'
-        : 'This comes straight from the sender’s phone into the JutsuNexus app, which is Android only. Open this link on an Android phone.'),
+        ? 'Open this in FitnessNexus to download it straight from the sender’s phone. Their phone has to be online with the send still running.'
+        : 'This comes straight from the sender’s phone into the FitnessNexus app, which is Android only. Open this link on an Android phone.'),
       isAndroid ? h('div', { class: 'row', style: 'margin-top:12px' },
-        h('a', { class: 'btn block', href: `jutsunexus://receive?c=${code}` }, 'Open in JutsuNexus')) : null),
+        h('a', { class: 'btn block', href: `fitnessnexus://receive?c=${code}` }, 'Open in FitnessNexus')) : null),
     h('p', { class: 'section' },
-      'Don’t have the app, or nothing happens? ',
-      h('a', { href: 'https://ehudsuryano.github.io/jutsunexus-app/' }, 'Get the latest JutsuNexus'), '.'));
+      'Don’t have the app, or nothing happens? Ask the sender for the latest FitnessNexus.'));
 }
 
 /**
@@ -783,19 +782,18 @@ function renderDirectLink(code) {
 function renderDriveLink() {
   setChrome({ back: false, other: false });
   $crumbs.hidden = true;
-  document.title = 'Techniques for you · JutsuNexus';
+  document.title = 'Exercises for you · FitnessNexus';
   const isAndroid = /Android/i.test(navigator.userAgent);
   fill($main,
     h('div', { class: 'card add-box' },
-      h('h2', {}, 'Someone shared techniques with you'),
+      h('h2', {}, 'Someone shared exercises with you'),
       h('p', {}, isAndroid
-        ? 'Open this in JutsuNexus 1.4 or newer to add it to your library, or subscribe to get their updates.'
-        : 'This opens in the JutsuNexus app, which is Android only. Open this link on an Android phone.'),
+        ? 'Open this in FitnessNexus to add it to your library, or subscribe to get their updates.'
+        : 'This opens in the FitnessNexus app, which is Android only. Open this link on an Android phone.'),
       isAndroid ? h('div', { class: 'row', style: 'margin-top:12px' },
-        h('a', { class: 'btn block', href: `jutsunexus://open?url=${encodeURIComponent(location.href)}` }, 'Open in JutsuNexus')) : null),
+        h('a', { class: 'btn block', href: `fitnessnexus://open?url=${encodeURIComponent(location.href)}` }, 'Open in FitnessNexus')) : null),
     h('p', { class: 'section' },
-      'Don’t have the app, or nothing happens? ',
-      h('a', { href: 'https://ehudsuryano.github.io/jutsunexus-app/' }, 'Get the latest JutsuNexus'), '.'));
+      'Don’t have the app, or nothing happens? Ask the sender for the latest FitnessNexus.'));
 }
 
 function renderLink(token) {
@@ -808,7 +806,7 @@ function renderLink(token) {
     fill($main, h('div', { class: 'card error-box' }, h('p', {}, err.message)));
     return;
   }
-  document.title = `${t.name} · JutsuNexus`;
+  document.title = `${t.name} · FitnessNexus`;
   const isAndroid = /Android/i.test(navigator.userAgent);
   const copyBtn = h('button', {
     class: 'btn tonal block', type: 'button',
@@ -821,16 +819,16 @@ function renderLink(token) {
     techniqueHead(t),
     ...techniqueSections(t),
     h('div', { class: 'card add-box' },
-      h('h2', {}, 'Keep this technique'),
+      h('h2', {}, 'Keep this exercise'),
       h('p', {}, isAndroid
-        ? 'With JutsuNexus installed, “Add to JutsuNexus” opens it in the app so you can save it to your library.'
-        : 'JutsuNexus is an Android app. On this device you can keep the link and open it here any time.'),
+        ? 'With FitnessNexus installed, “Add to FitnessNexus” opens it in the app so you can save it to your library.'
+        : 'FitnessNexus is an Android app. On this device you can keep the link and open it here any time.'),
       h('div', { class: 'row', style: 'margin-top:12px' },
-        isAndroid ? h('a', { class: 'btn block', href: `jutsunexus://technique?d=${token}` }, 'Add to JutsuNexus') : null,
+        isAndroid ? h('a', { class: 'btn block', href: `fitnessnexus://technique?d=${token}` }, 'Add to FitnessNexus') : null,
         copyBtn)),
     h('p', { class: 'muted small section' },
-      'Shared from JutsuNexus as text only — photos and videos travel in a package. ',
-      'The technique is inside the link itself; this page never sends it anywhere.'),
+      'Shared from FitnessNexus as text only — photos and videos travel in a package. ',
+      'The exercise is inside the link itself; this page never sends it anywhere.'),
     h('p', { class: 'section' }, h('a', { href: location.pathname }, 'Open a package instead')));
 }
 
@@ -872,7 +870,7 @@ function boot() {
     history.replaceState({ view: 'link', token: token[1] }, '', location.href);
     renderLink(token[1]);
   } else {
-    document.title = 'JutsuNexus Viewer';
+    document.title = 'FitnessNexus Viewer';
     const open = new URLSearchParams(location.search).get('open');
     if (open && !pkg) {
       loadPackage(urlSource(open), sourceName(resolveDownloadUrl(open) || open));

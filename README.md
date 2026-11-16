@@ -1,16 +1,16 @@
-# JutsuNexus Viewer
+# FitnessNexus Viewer
 
-A static page that opens [JutsuNexus](https://github.com/ehudsuryano) technique packages and
-technique links in any browser, including on an iPhone, without the app.
+A static page that opens [FitnessNexus](https://github.com/ehudsuryano) exercise packages and
+exercise links in any browser, including on an iPhone, without the app.
 
-**Live:** https://ehudsuryano.github.io/jutsunexus-viewer/
+**Live:** https://ehudsuryano.github.io/fitnessnexus-viewer/
 
 ## Nothing is uploaded
 
 - **Packages (.zip):** the file you pick is read by this page inside your browser. The ZIP index is
   parsed in JavaScript, and each photo or video is a slice of your own file, so nothing is sent
   anywhere and large videos never have to be copied into memory.
-- **Technique links (`#t1.…`):** the technique's text is inside the link's `#fragment`. Browsers
+- **Exercise links (`#t1.…`):** the exercise's text is inside the link's `#fragment`. Browsers
   never send the fragment to the server, so GitHub Pages never sees it.
 - **Links to a package** (`?open=<url>`, GitHub/Dropbox/any host that allows cross-site reads):
   only the ranges being looked at are fetched, straight from that host into the browser.
@@ -22,7 +22,8 @@ technique links in any browser, including on an iPhone, without the app.
 | File | What it is |
 | --- | --- |
 | `index.html`, `style.css`, `app.js` | The viewer. No build step, no framework. |
-| `pako_inflate.min.js` | [pako](https://github.com/nodeca/pako) 2.1.0 inflate (MIT/Zlib), for DEFLATE entries and technique links. |
+| `pako_inflate.min.js` | [pako](https://github.com/nodeca/pako) 2.1.0 inflate (MIT/Zlib), for DEFLATE entries and exercise links. |
 
-The technique-link format must stay identical to `src/utils/techniqueLink.ts` in the app:
+Forked from jutsunexus-viewer; packages and links are interchangeable with JutsuNexus.
+The exercise-link format must stay identical to `src/utils/techniqueLink.ts` in the app:
 JSON with short keys → raw DEFLATE → base64url, prefixed `t1.`.

@@ -1,7 +1,7 @@
 {
-  "name": "JutsuNexus Viewer",
-  "short_name": "JutsuNexus",
-  "description": "Open JutsuNexus technique packages and technique links. Nothing is uploaded.",
+  "name": "FitnessNexus Viewer",
+  "short_name": "FitnessNexus",
+  "description": "Open FitnessNexus exercise packages and exercise links. Nothing is uploaded.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

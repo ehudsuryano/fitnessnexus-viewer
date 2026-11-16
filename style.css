@@ -1,9 +1,9 @@
-/* The app's own palette: JutsuNexus is dark-only by design (dojo-at-night charcoal, crimson). */
+/* The app's own palette (src/theme/index.ts): FitnessNexus is dark-only, charcoal with cobalt blue. */
 :root {
-  --primary: #E0454A;
+  --primary: #387FE8;
   --on-primary: #FFFFFF;
-  --primary-container: #521619;
-  --on-primary-container: #FFD9DA;
+  --primary-container: #142F58;
+  --on-primary-container: #D8E7FF;
   --bg: #0E0F11;
   --on-bg: #EDEEF0;
   --surface-low: #17181B;
@@ -13,8 +13,8 @@
   --on-surface-variant: #A6AAB2;
   --outline: #3A3D45;
   --outline-variant: #272930;
-  --tertiary: #4A8FE7;
-  --tertiary-container: #14314E;
+  --tertiary: #55C5DA;
+  --tertiary-container: #123B45;
   --success: #3FB661;
   --warning: #F59E4B;
   --error: #FF5A5F;
