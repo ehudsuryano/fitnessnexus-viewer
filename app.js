@@ -71,6 +71,7 @@ const HE = {
   'The program was just updated. Reload the page to see the new version.':
     'תוכנית האימון עודכנה הרגע. רעננו את הדף כדי לראות את הגרסה החדשה.',
   'Reload': 'רענון',
+  'Support FitnessNexus: leave a tip with PayPal': 'תמיכה ב-FitnessNexus: השארת טיפ ב-PayPal',
 };
 let ui = 'en';
 
@@ -212,6 +213,7 @@ function sourceName(link) {
 const GOOGLE_API_KEY = 'AIzaSyA6DwiqiYqBY7RsQLrvu5jSf3QDICWAaCE';
 const DRIVE_API = 'https://www.googleapis.com/drive/v3/files';
 const VIEWER_URL = 'https://ehudsuryano.github.io/fitnessnexus-viewer/';
+const TIP_URL = 'https://paypal.me/ehudsuryano';
 const PLAY_URL = 'https://play.google.com/store/apps/details?id=com.fitnessnexus.app';
 
 /** The Drive file id in a syllabus link (#d1.<id>) or a Drive share or download link, or null. */
@@ -841,7 +843,8 @@ function renderHome(error) {
       h('p', { class: 'small' }, 'Big packages can be too much for a phone browser. Ask for a single exercise or group rather than a whole library.')),
     h('div', { class: 'card' },
       h('h2', {}, 'Have the app?'),
-      h('p', {}, 'On Android, open the .zip with FitnessNexus instead to keep it in your own library.')));
+      h('p', {}, 'On Android, open the .zip with FitnessNexus instead to keep it in your own library.')),
+    tipLine());
   wireDrop(drop);
 }
 
@@ -1023,7 +1026,7 @@ function renderGroup(groupId) {
       })
     : null;
   show(search ? pkg.query || '' : '');
-  fill($main, cover, header, search, results, syllabus && atStart ? keepCard() : null);
+  fill($main, cover, header, search, results, syllabus && atStart ? keepCard() : null, syllabus && atStart ? tipLine() : null);
 }
 
 // --- syllabus page (#d1.…) ----------------------------------------------------------------------
@@ -1075,6 +1078,12 @@ function keepCard() {
     h('h2', {}, tr('Keep this program')),
     h('p', {}, tr('The app is for Android. Copy this link to open the program there, or keep it to come back to this page any time.')),
     h('div', { class: 'row', style: 'margin-top:12px' }, copy));
+}
+
+/** The guide website's PayPal line, on the home page and a syllabus's first page. */
+function tipLine() {
+  return h('p', { class: 'tip' },
+    h('a', { href: TIP_URL, target: '_blank', rel: 'noopener noreferrer' }, tr('Support FitnessNexus: leave a tip with PayPal')));
 }
 
 /** A syllabus link that can't be shown: the app and the download still work, so offer both. */
@@ -1189,7 +1198,7 @@ function renderTechnique(t) {
     parts.push(h('p', { class: 'muted small section' }, tr('This package was shared without media.')));
   }
   parts.push(...techniqueSections(t));
-  if (syllabus && atStart) parts.push(syllabusActions(), keepCard());
+  if (syllabus && atStart) parts.push(syllabusActions(), keepCard(), tipLine());
   fill($main, ...parts);
 }
 
